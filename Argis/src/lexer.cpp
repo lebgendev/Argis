@@ -72,8 +72,14 @@ TokenType stringToTokenType(const std::string &str) {
 Token::Token(TokenType a, const std::string b, TokenValue c, size_t d, size_t e) : type(a), src(b), literal(c), row(d), col(e) {};
 
 
-explicit Lexer::Lexer(std::string &src) : line(src), row(0), col(0){
+Lexer::Lexer() : line(""), row(0), col(0){
 
+}
+
+void Lexer::changeLine(const std::string &src){
+    line = src;
+    row++;
+    col = 0;
 }
 
 char Lexer::CURR(std::string_view s){
@@ -81,6 +87,7 @@ char Lexer::CURR(std::string_view s){
 }
 
 char Lexer::NEXT(std::string_view s){
+    if(col+1 >= s.length()) return s[s.length()-1];
     return s[col+1];
 }
 
@@ -135,19 +142,21 @@ Token Lexer::getOp(char c){
 std::vector<Token> Lexer::tokenize(){
     std::vector<Token> res{};
     size_t n = line.length();
+    if(line.empty()) return res;
     while(col < n){
-        char c = CURR(line);
-        while (isspace(c)){
+        while (col < n && isspace(static_cast<unsigned char>(line[col]))) {
             col++;
-            c = CURR(line);
         }
+        if (col >= n) break;
+        char c = CURR(line);
         if (isalpha(c)) {
+            size_t startCol = col;
             const std::string source = getName(line);
             TokenType type = stringToTokenType(source);
             if(type == TokenType::UNKNOWN){
-                res.push_back({TokenType::IDENTIFIER, source, source, row, col});
+                res.push_back({TokenType::IDENTIFIER, source, source, row, startCol});
             } else {
-                res.push_back({type, source, std::monostate{}, row, col});
+                res.push_back({type, source, std::monostate{}, row, startCol});
             }
         }
         else if(c == '+' || c == '-' || c == '*' || c == '/' || c == '='){
@@ -161,10 +170,11 @@ std::vector<Token> Lexer::tokenize(){
                 std::cerr << "\nIncorrect Value Represenation.";
                 numb = "0";
             }
+            size_t startCol = col;
             if(numb.find('.') != std::string::npos){
-                res.push_back({TokenType::FLOAT_VALUE, numb, std::stof(numb), row, col});
+                res.push_back({TokenType::FLOAT_VALUE, numb, std::stof(numb), row, startCol});
             } else {
-                res.push_back({TokenType::INTEGER_VALUE, numb, std::stoi(numb), row, col});
+                res.push_back({TokenType::INTEGER_VALUE, numb, std::stoi(numb), row, startCol});
             }
             continue;
         }

@@ -9,8 +9,10 @@
 #include "ast.h"
 
 
+VarPool::VarPool() = default;
+
 bool VarPool::exists(std::string_view s){
-    auto it = map.find(s);
+    auto it = map.find(std::string(s));
     return it != map.end();
 }
 void VarPool::freeScopeGarbage(int level){
@@ -19,13 +21,14 @@ void VarPool::freeScopeGarbage(int level){
         stk.pop();
     }
 }
-uint8_t VarPool::createVar(std::string_view s, TokenValue v, int level){
-    if(exists(s)) return false;
+uint8_t VarPool::createVar(const std::string &s, TokenValue v, int level){
+    if(exists(s)) return 0;
     stk.push({s, level});
     map[s] = v;
-    return true;
+    return 1;
 }
 
+AST::AST() = default;
 
 void AST::enterScope(){
     level++;
@@ -34,7 +37,7 @@ void AST::leaveScope(){
     pool.freeScopeGarbage(level);
     level--;
 }
-uint8_t AST::createVar(std::string_view s, TokenValue v, int level){
+uint8_t AST::createVar(const std::string &s, TokenValue v){
     return pool.createVar(s, v, level);
 } 
 

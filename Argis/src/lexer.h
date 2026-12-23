@@ -1,5 +1,8 @@
+#pragma once
+
 #include <iostream>
 #include <vector>
+#include <variant>
 
 using TokenValue = std::variant<int, float, std::string, char, std::monostate>;
 
@@ -35,9 +38,11 @@ enum class TokenType {
     UNKNOWN
 };
 
+std::string tokenTypeToString(TokenType type);
+
 struct Token{
-    TokenType type = TokenType::EOF_TOKEN;
-    const std::string src = "";
+    TokenType type = TokenType::UNKNOWN;
+    std::string src = "";
     TokenValue literal = std::monostate{};
     size_t row;
     size_t col;
@@ -49,7 +54,9 @@ class Lexer{
     size_t row;
     size_t col;
     public:
-    explicit Lexer(std::string &src);
+    explicit Lexer();
+
+    void changeLine(const std::string &src);
 
     char CURR(std::string_view s);
     
