@@ -74,36 +74,36 @@ const Token& TokenStream::peek(size_t offset) {
         const TokenType t = stream.peek().type;
 
 
-        // if (t == TokenType::INTEGER || t == TokenType::FLOAT ||
-        //     t == TokenType::STRING  || t == TokenType::CHARACTER) {
-        //     execDeclaration(stream);
-        //     return;
-        // }
+        if (t == TokenType::INTEGER || t == TokenType::FLOAT ||
+            t == TokenType::STRING  || t == TokenType::CHARACTER) {
+            execDeclaration(stream);
+            return;
+        }
 
-        // switch (t) {
-        //     case TokenType::PRINT:
-        //         execPrint(stream);
-        //         break;
-        //     case TokenType::IF:
-        //         execIf(stream);
-        //         break;
-        //     case TokenType::LBRACE:
-        //         execBlock(stream);
-        //         break;
-        //     case TokenType::IDENTIFIER:
-        //         execAssignment(stream);
-        //         break;
-        //     case TokenType::SEMICOLON:
-        //         stream.advance(); 
-        //         break;
-        //     default:
-        //         throw std::runtime_error("Unexpected token: " + tokenTypeToString(t));
-        // }
+        switch (t) {
+            case TokenType::PRINT:
+                execPrint(stream);
+                break;
+            // case TokenType::IF:
+            //     execIf(stream);
+            //     break;
+            // case TokenType::LBRACE:
+            //     execBlock(stream);
+            //     break;
+            // case TokenType::IDENTIFIER:
+            //     execAssignment(stream);
+            //     break;
+            case TokenType::SEMICOLON:
+                stream.advance(); 
+                break;
+            default:
+                throw std::runtime_error("Unexpected token: " + tokenTypeToString(t));
+        }
 
         stream.advance();
     }
 
-    const Token& Interpreter::expect(TokenStream &stream, TokenType expectation, char* errorMessage){
+    const Token& Interpreter::expect(TokenStream &stream, TokenType expectation, const std::string &errorMessage){
         const TokenType t = stream.peek().type;
         if(t != expectation){
             throw std::runtime_error(errorMessage);
@@ -112,18 +112,34 @@ const Token& TokenStream::peek(size_t offset) {
     }
 
     void Interpreter::execDeclaration(TokenStream &stream){
-        Token typeTok = stream.peek();
+        Token typeTok = stream.advance();
         Token nameTok = expect(stream, TokenType::IDENTIFIER, "Expected indentitifer.");
         expect(stream, TokenType::ASSIGN, "Expected = in declaration/assignment");
 
 
-        TokenValue val = evalExpr(stream); 
+        TokenValue val = stream.advance().literal; 
         expect(stream, TokenType::SEMICOLON, "Expected ;");
 
         if (!ASTree.createVar(nameTok.src, val)) { 
             throw std::runtime_error("Variable already exists: " + nameTok.src);
         }
 
+    }
+
+    void Interpreter::execPrint(TokenStream &stream){
+        stream.advance();
+        Token t = stream.advance();
+        switch(t.type){
+            case TokenType::IDENTIFIER:
+                std::cout << ASTree.findAndRetrieve(t.src) << std::endl;
+                break;
+            case TokenType::FLOAT_VALUE:
+            case TokenType::INTEGER_VALUE:
+            case TokenType::STRING_VALUE:
+            case TokenType::CHARACTER_VALUE:
+                std::cout << t.literal << std::endl;
+                break;
+        }
     }
 
     

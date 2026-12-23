@@ -1,4 +1,6 @@
 int hello = 9;
-if(hello = 0){
-    
-}
+print hello;
+
+float h = 9.1;
+
+print h;

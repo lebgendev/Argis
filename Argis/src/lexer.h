@@ -6,6 +6,18 @@
 
 using TokenValue = std::variant<int, float, std::string, char, std::monostate>;
 
+inline std::ostream& operator<<(std::ostream& os, const TokenValue& val) {
+    std::visit([&os](const auto& v) {
+        using T = std::decay_t<decltype(v)>;
+        if constexpr (std::is_same_v<T, std::monostate>) {
+            os << "<none>";
+        } else {
+            os << v;
+        }
+    }, val);
+    return os;
+}
+
 enum class TokenType {
     INTEGER,
     FLOAT,

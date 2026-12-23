@@ -28,6 +28,12 @@ uint8_t VarPool::createVar(const std::string &s, TokenValue v, int level){
     return 1;
 }
 
+
+TokenValue VarPool::findAndRetrieve(const std::string &s){
+    if(exists(s)) return map[s];
+    throw std::runtime_error("Variable " + s + " does not exist.");
+}
+
 AST::AST() = default;
 
 void AST::enterScope(){
@@ -40,4 +46,8 @@ void AST::leaveScope(){
 uint8_t AST::createVar(const std::string &s, TokenValue v){
     return pool.createVar(s, v, level);
 } 
+
+TokenValue AST::findAndRetrieve(const std::string &s){
+    return pool.findAndRetrieve(s);
+}
 

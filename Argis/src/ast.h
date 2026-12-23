@@ -15,6 +15,7 @@ public:
     bool exists(std::string_view s);
     void freeScopeGarbage(int level);
     uint8_t createVar(const std::string &s, TokenValue v, int level);
+    TokenValue findAndRetrieve(const std::string &s);
 };
 
 class AST{
@@ -25,4 +26,5 @@ public:
     void enterScope();
     void leaveScope();
     uint8_t createVar(const std::string &s, TokenValue v);
+    TokenValue findAndRetrieve(const std::string &s);
 };

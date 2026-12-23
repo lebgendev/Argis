@@ -35,6 +35,7 @@ class Interpreter{
 
     void interpret();
     void executeStream(TokenStream &stream);
-    const Token& expect(TokenStream &stream, TokenType expectation, char* errorMessage);
+    const Token& expect(TokenStream &stream, TokenType expectation, const std::string &errorMessage);
     void execDeclaration(TokenStream &stream);
+    void execPrint(TokenStream &stream);
 };
