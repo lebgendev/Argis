@@ -3,8 +3,31 @@
 #include <iostream>
 #include <vector>
 #include <variant>
+#include <string>
+#include <stdexcept>
+#include <cmath>
 
 using TokenValue = std::variant<int, float, std::string, char, std::monostate>;
+
+template<class... Ts>
+struct overloaded : Ts... { using Ts::operator()...; };
+
+template<class... Ts>
+overloaded(Ts...) -> overloaded<Ts...>;
+
+
+
+
+TokenValue operator+(const TokenValue& a, const TokenValue& b);
+
+TokenValue operator-(const TokenValue& a, const TokenValue& b);
+
+TokenValue operator*(const TokenValue& a, const TokenValue& b);
+
+TokenValue operator/(const TokenValue& a, const TokenValue& b);
+
+TokenValue powTV(TokenValue &a, TokenValue &b);
+
 
 inline std::ostream& operator<<(std::ostream& os, const TokenValue& val) {
     std::visit([&os](const auto& v) {
@@ -17,6 +40,8 @@ inline std::ostream& operator<<(std::ostream& os, const TokenValue& val) {
     }, val);
     return os;
 }
+
+
 
 enum class TokenType {
     INTEGER,

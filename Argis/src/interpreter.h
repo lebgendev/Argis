@@ -4,7 +4,8 @@
 #include "lexer.h"
 #include <fstream>
 #include <string>
-#include <queue>
+#include <cmath>
+#include <stack>
 
 
 
@@ -17,6 +18,17 @@ class TokenStream{
     const Token& peek(size_t offset = 0);
     bool atLast();
     const Token& advance();
+};
+
+class ExpressionEvaluator{
+    ExpressionEvaluator();
+    static TokenValue applyOperation(TokenValue a, TokenValue b, char op);
+
+    static int precedence(const char &op);
+
+    static bool isRightAssociative(const char &op);
+public:
+    static TokenValue evaluate(const std::vector<Token> &stream, AST &pool);
 };
 
 
@@ -39,3 +51,4 @@ class Interpreter{
     void execDeclaration(TokenStream &stream);
     void execPrint(TokenStream &stream);
 };
+

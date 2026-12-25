@@ -60,6 +60,65 @@ std::string tokenTypeToString(TokenType type) {
     return "UNKNOWN";
 }
 
+TokenValue operator+(const TokenValue& a, const TokenValue& b) {
+    return std::visit(overloaded{
+        [](int x, int y)                               { return TokenValue{x + y}; },
+        [](float x, float y)                         { return TokenValue{x + y}; },
+        [](const std::string& x, const std::string& y) { return TokenValue{x + y}; },
+        [](const auto&, const auto&) -> TokenValue {
+            throw std::domain_error("Invalid operand types for operator+");
+        }
+    }, a, b);
+}
+
+TokenValue operator-(const TokenValue& a, const TokenValue& b) {
+    return std::visit(overloaded{
+        [](int x, int y)       { return TokenValue{x - y}; },
+        [](float x, float y) { return TokenValue{x - y}; },
+        [](const auto&, const auto&) -> TokenValue {
+            throw std::domain_error("Invalid operand types for operator-");
+        }
+    }, a, b);
+}
+
+TokenValue operator*(const TokenValue& a, const TokenValue& b) {
+    return std::visit(overloaded{
+        [](int x, int y)       { return TokenValue{x * y}; },
+        [](float x, float y) { return TokenValue{x * y}; },
+        [](const auto&, const auto&) -> TokenValue {
+            throw std::domain_error("Invalid operand types for operator*");
+        }
+    }, a, b);
+}
+
+TokenValue operator/(const TokenValue& a, const TokenValue& b) {
+    return std::visit(overloaded{
+        [](int x, int y) -> TokenValue {
+            if (y == 0) throw std::domain_error("Division by zero");
+            return x / y;
+        },
+        [](float x, float y) -> TokenValue {
+            if (y == 0.0) throw std::domain_error("Division by zero");
+            return x / y;
+        },
+        [](const auto&, const auto&) -> TokenValue {
+            throw std::domain_error("Invalid operand types for operator/");
+        }
+    }, a, b);
+}
+
+TokenValue powTV(TokenValue &a, TokenValue &b){
+    return std::visit(overloaded{
+        [](int x, int y) -> TokenValue { return static_cast<float>(std::pow(x, y)); },
+        [](float x, float y) -> TokenValue { return std::pow(x, y); },
+        [](const auto&, const auto&) -> TokenValue {
+            throw std::domain_error("Invalid operand types for operator^");
+        }
+    }, a, b);
+}
+
+
+
 TokenType stringToTokenType(const std::string &str) {
     auto it = tokenMap.find(str);
     if(it != tokenMap.end()){

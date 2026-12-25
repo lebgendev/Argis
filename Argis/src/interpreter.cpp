@@ -34,6 +34,95 @@ const Token& TokenStream::peek(size_t offset) {
 
 
 
+
+
+
+
+    ExpressionEvaluator::ExpressionEvaluator() = default;
+
+    TokenValue ExpressionEvaluator::applyOperation(TokenValue a, TokenValue b, char op) {
+        if (op == '+') return a + b;
+        if (op == '-') return a - b;
+        if (op == '*') return a * b;
+        
+        if (op == '/') {
+            return a / b;
+        }
+        
+        if (op == '^') return powTV(a, b);
+        return 0;
+    }
+
+    int ExpressionEvaluator::precedence(const char &op){
+        if (op == '+' || op == '-') return 1;
+        if (op == '*' || op == '/') return 2;
+        if (op == '^') return 3;
+        return 0;
+    }
+
+    bool ExpressionEvaluator::isRightAssociative(const char &op) {
+        return (op == '^');
+    }
+
+    TokenValue ExpressionEvaluator::evaluate(const std::vector<Token> &stream, AST &pool){
+        if(stream.empty()){
+            throw std::runtime_error("No expression provided.");
+        }
+        std::stack<TokenValue> values;     
+        std::stack<char> ops;     
+    
+        int n = stream.size();
+        for (int i = 0; i < n; i++) {
+            Token token = stream[i];
+
+            if (token.type == TokenType::INTEGER_VALUE || token.type == TokenType::FLOAT_VALUE) {
+                values.push(token.literal);
+            }
+
+            else if(token.type == TokenType::IDENTIFIER){
+                values.push(pool.findAndRetrieve(token.src));
+            }
+        
+            else {
+                while (!ops.empty() && 
+                    ((precedence(ops.top()) > precedence(token.src[0])) ||
+                    (precedence(ops.top()) == precedence(token.src[0]) &&
+                                        !isRightAssociative(token.src[0])))) {
+                    
+                    TokenValue val2 = values.top(); values.pop();
+                    TokenValue val1 = values.top(); values.pop();
+                    
+                    char op = ops.top(); ops.pop();
+                    
+                    values.push(applyOperation(val1, val2, op));
+                }
+                ops.push(token.src[0]);
+            }
+        }
+
+        while (!ops.empty()) {
+            if(values.empty()){
+                throw std::runtime_error("Incomplete operation.");
+            }
+            TokenValue val2 = values.top(); values.pop();
+            if(values.empty()){
+                throw std::runtime_error("Incomplete operation.");
+            }
+            TokenValue val1 = values.top(); values.pop();
+        
+            char op = ops.top(); ops.pop();
+            values.push(applyOperation(val1, val2, op));
+        }
+
+        if(values.empty()){
+            throw std::runtime_error("Incomplete expression.");
+        }
+        return values.top();
+    }
+
+
+
+
     Interpreter::Interpreter(std::string_view filename) : stream(std::filesystem::path(filename)) {
         if (!stream.is_open()) {
             throw std::runtime_error("Could not open file: " + std::string(filename));
@@ -104,9 +193,10 @@ const Token& TokenStream::peek(size_t offset) {
     }
 
     const Token& Interpreter::expect(TokenStream &stream, TokenType expectation, const std::string &errorMessage){
-        const TokenType t = stream.peek().type;
+        const Token &tok = stream.peek();
+        const TokenType t = tok.type;
         if(t != expectation){
-            throw std::runtime_error(errorMessage);
+            throw std::runtime_error("(" + std::to_string(tok.row) + ", " + std::to_string(tok.col) + ") --> " + errorMessage);
         }
         return stream.advance();
     }
@@ -116,8 +206,14 @@ const Token& TokenStream::peek(size_t offset) {
         Token nameTok = expect(stream, TokenType::IDENTIFIER, "Expected indentitifer.");
         expect(stream, TokenType::ASSIGN, "Expected = in declaration/assignment");
 
+        // Implement value evaluation
+        std::vector<Token> expression;
+        while(!stream.atLast() && stream.peek().type != TokenType::SEMICOLON && stream.peek().type != TokenType::EOF_TOKEN){
+            expression.push_back(stream.advance());
+        }
 
-        TokenValue val = stream.advance().literal; 
+        TokenValue val = ExpressionEvaluator::evaluate(expression, ASTree);
+
         expect(stream, TokenType::SEMICOLON, "Expected ;");
 
         if (!ASTree.createVar(nameTok.src, val)) { 

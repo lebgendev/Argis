@@ -1,6 +1,4 @@
-int hello = 9;
-print hello;
-
-float h = 9.1;
-
-print h;
+int hello = 1002;
+int h = 4;
+int new = hello + h;
+print new;
